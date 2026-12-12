@@ -72,7 +72,7 @@ public class HistoryActivity extends AppCompatActivity {
         for (DeliveryJournal.Capture capture : captures) {
             String date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
                     .format(new Date(capture.observedAt));
-            adapter.add(date + "  ·  " + capture.sender + "  ·  " + capture.state + "\n"
+            adapter.add(date + "  ·  " + capture.sender + "  ·  " + journal.label(capture.state) + "\n"
                     + capture.body.replace('\n', ' ').substring(0, Math.min(90, capture.body.length())));
         }
         empty.setVisibility(captures.isEmpty() ? View.VISIBLE : View.GONE);
@@ -82,6 +82,8 @@ public class HistoryActivity extends AppCompatActivity {
         StringBuilder message = new StringBuilder();
         message.append(getString(R.string.history_observed)).append(' ')
                 .append(DateFormat.getDateTimeInstance().format(new Date(capture.observedAt)))
+                .append("\n").append(getString(R.string.history_sent)).append(' ')
+                .append(DateFormat.getDateTimeInstance().format(new Date(capture.sentAt)))
                 .append("\nSIM: ").append(capture.sim)
                 .append("\nID: ").append(capture.id)
                 .append("\n\n").append(capture.body);

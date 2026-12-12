@@ -10,15 +10,19 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.text.DateFormat;
+import java.util.Date;
 import java.util.List;
 
 /** App-private evidence of what the receiver observed and what HTTP delivery did. */
 public final class DeliveryJournal extends SQLiteOpenHelper {
     private static final String NAME = "delivery_journal.db";
     private static final int VERSION = 1;
+    private final Context context;
 
     public DeliveryJournal(Context context) {
         super(context, NAME, null, VERSION);
+        this.context = context.getApplicationContext();
     }
 
     @Override public void onCreate(SQLiteDatabase db) {
@@ -127,20 +131,33 @@ public final class DeliveryJournal extends SQLiteOpenHelper {
                 new String[]{captureId}, null, null, "queued_at ASC")) {
             while (deliveries.moveToNext()) {
                 String deliveryId = deliveries.getString(0);
-                lines.add("Rule " + deliveries.getString(1) + " → " + deliveries.getString(2)
-                        + " · " + deliveries.getString(3));
+                lines.add(context.getString(R.string.history_rule_line, deliveries.getString(1),
+                        deliveries.getString(2), label(deliveries.getString(3))));
                 try (Cursor attempts = getReadableDatabase().query("attempts",
                         new String[]{"attempted_at", "attempt_number", "outcome", "http_status"},
                         "delivery_id=?", new String[]{deliveryId}, null, null, "attempted_at ASC")) {
                     while (attempts.moveToNext()) {
-                        lines.add("  #" + attempts.getInt(1) + " · " + attempts.getLong(0)
-                                + " · " + attempts.getString(2)
-                                + (attempts.isNull(3) ? "" : " · HTTP " + attempts.getInt(3)));
+                        String when = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                                .format(new Date(attempts.getLong(0)));
+                        String status = attempts.isNull(3) ? "" : " · HTTP " + attempts.getInt(3);
+                        lines.add(context.getString(R.string.history_attempt_line, attempts.getInt(1),
+                                when, label(attempts.getString(2)), status));
                     }
                 }
             }
         }
         return lines;
+    }
+
+    public String label(String state) {
+        if ("unmatched".equals(state)) return context.getString(R.string.history_state_unmatched);
+        if ("matched".equals(state)) return context.getString(R.string.history_state_matched);
+        if ("queued".equals(state)) return context.getString(R.string.history_state_queued);
+        if ("retrying".equals(state)) return context.getString(R.string.history_state_retrying);
+        if ("failed".equals(state)) return context.getString(R.string.history_state_failed);
+        if ("queue_failed".equals(state)) return context.getString(R.string.history_state_queue_failed);
+        if ("http_delivered".equals(state)) return context.getString(R.string.history_state_http_delivered);
+        return state;
     }
 
     public static final class Capture {
