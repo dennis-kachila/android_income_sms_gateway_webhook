@@ -68,6 +68,24 @@ public class FailedMessage {
         editor.commit();
     }
 
+    /** Remove only a selectively retried item; leave other failed jobs intact. */
+    public static void removeByDeliveryId(Context context, String deliveryId) {
+        if (deliveryId == null) return;
+        SharedPreferences pref = getPreference(context);
+        SharedPreferences.Editor editor = pref.edit();
+        for (Map.Entry<String, ?> entry : pref.getAll().entrySet()) {
+            try {
+                JSONObject json = new JSONObject((String) entry.getValue());
+                if (deliveryId.equals(json.optString(RequestWorker.DATA_DELIVERY_ID, null))) {
+                    editor.remove(entry.getKey());
+                }
+            } catch (JSONException ignored) {
+                // Preserve unrelated or malformed legacy records.
+            }
+        }
+        editor.commit();
+    }
+
     /**
      * Re-enqueues every stored message and empties the store. Anything that fails
      * again is re-saved by {@link RequestWorker} on the way out (its input Data
@@ -115,6 +133,7 @@ public class FailedMessage {
         json.put(RequestWorker.DATA_STORE_FAILED, data.getBoolean(RequestWorker.DATA_STORE_FAILED, false));
         json.put(RequestWorker.DATA_LOCAL_MODE, data.getBoolean(RequestWorker.DATA_LOCAL_MODE, false));
         json.put(RequestWorker.DATA_DELIVERY_ID, data.getString(RequestWorker.DATA_DELIVERY_ID));
+        json.put(RequestWorker.DATA_REQUIRE_JSON_ACK, data.getBoolean(RequestWorker.DATA_REQUIRE_JSON_ACK, false));
         return json;
     }
 
@@ -134,6 +153,7 @@ public class FailedMessage {
                 // delivery never runs (see RequestWorker.enqueue).
                 .putBoolean(RequestWorker.DATA_LOCAL_MODE, json.optBoolean(RequestWorker.DATA_LOCAL_MODE, false))
                 .putString(RequestWorker.DATA_DELIVERY_ID, json.optString(RequestWorker.DATA_DELIVERY_ID, null))
+                .putBoolean(RequestWorker.DATA_REQUIRE_JSON_ACK, json.optBoolean(RequestWorker.DATA_REQUIRE_JSON_ACK, false))
                 .build();
     }
 

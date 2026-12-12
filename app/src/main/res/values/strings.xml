@@ -24,6 +24,7 @@
     <string name="label_ignore_ssl">Ignore SSL/TLS certificate errors</string>
     <string name="label_chunked_mode">Chunked Mode (vs Fixed Length)</string>
     <string name="label_store_failed">Store failed messages for retry</string>
+    <string name="label_require_json_ack">Require JSON accepted: true acknowledgement</string>
     <string name="label_local_mode">Local network mode (no internet check)</string>
     <string name="local_mode_info">Forward even without a verified internet connection. Enable for a local server (e.g. http://192.168.x.x) on Wi-Fi without internet access.</string>
     <string name="label_sign_hmac_sha256">Sign with HMAC-SHA-256</string>
@@ -84,4 +85,16 @@
     <string name="history_state_failed">Failed</string>
     <string name="history_state_queue_failed">Queue failed</string>
     <string name="history_state_http_delivered">HTTP delivered</string>
+    <string name="history_state_app_accepted">Accepted by destination</string>
+    <string name="history_state_needs_review">Needs review</string>
+    <string name="history_retry_one">Retry one delivery</string>
+    <string name="history_choose_delivery">Choose a delivery</string>
+    <string name="history_confirm_retry_title">Confirm retry</string>
+    <string name="history_confirm_retry_message">Send this SMS to %1$s again? The destination may already have processed the earlier attempt. Check its records first to avoid a duplicate.</string>
+    <string name="history_retry_queued">One delivery was queued for retry. Earlier attempts remain in history.</string>
+    <string name="history_retry_rule_unavailable">The forwarding rule is missing or disabled. Review its configuration before retrying.</string>
+    <string name="history_retry_unverified">The original destination cannot be verified for this older record. Retry is blocked.</string>
+    <string name="history_retry_destination_changed">This rule's destination has changed since the SMS was captured. Retry is blocked.</string>
+    <string name="history_retry_queue_failed">The retry could not be queued. Try again after checking the app and network.</string>
+    <string name="history_retry_not_eligible">This delivery is already queued, in progress, or complete.</string>
 </resources>

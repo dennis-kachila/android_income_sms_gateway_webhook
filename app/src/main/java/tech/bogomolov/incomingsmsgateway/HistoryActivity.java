@@ -94,8 +94,48 @@ public class HistoryActivity extends AppCompatActivity {
             for (String line : details) message.append("\n\n").append(line);
             message.append("\n\n").append(getString(R.string.history_http_notice));
         }
-        new AlertDialog.Builder(this).setTitle(capture.sender).setMessage(message.toString())
-                .setPositiveButton(R.string.btn_close, null).show();
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this).setTitle(capture.sender)
+                .setMessage(message.toString()).setPositiveButton(R.string.btn_close, null);
+        List<DeliveryJournal.Delivery> eligible = new ArrayList<>();
+        for (DeliveryJournal.Delivery delivery : journal.deliveriesForCapture(capture.id)) {
+            if (delivery.canRetry()) eligible.add(delivery);
+        }
+        if (!eligible.isEmpty()) {
+            dialog.setNeutralButton(R.string.history_retry_one, (which, button) -> chooseRetry(eligible));
+        }
+        dialog.show();
+    }
+
+    private void chooseRetry(List<DeliveryJournal.Delivery> eligible) {
+        String[] choices = new String[eligible.size()];
+        for (int i = 0; i < eligible.size(); i++) {
+            DeliveryJournal.Delivery delivery = eligible.get(i);
+            choices[i] = delivery.destination + " · " + journal.label(delivery.state);
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.history_choose_delivery)
+                .setItems(choices, (dialog, index) -> confirmRetry(eligible.get(index)))
+                .setNegativeButton(R.string.btn_cancel, null).show();
+    }
+
+    private void confirmRetry(DeliveryJournal.Delivery delivery) {
+        new AlertDialog.Builder(this).setTitle(R.string.history_confirm_retry_title)
+                .setMessage(getString(R.string.history_confirm_retry_message, delivery.destination))
+                .setPositiveButton(R.string.history_retry_one, (dialog, which) -> {
+                    DeliveryRetry.Result result = DeliveryRetry.retry(this, delivery.id);
+                    int message;
+                    switch (result) {
+                        case QUEUED: message = R.string.history_retry_queued; break;
+                        case RULE_UNAVAILABLE: message = R.string.history_retry_rule_unavailable; break;
+                        case DESTINATION_UNVERIFIED: message = R.string.history_retry_unverified; break;
+                        case DESTINATION_CHANGED: message = R.string.history_retry_destination_changed; break;
+                        case QUEUE_FAILED: message = R.string.history_retry_queue_failed; break;
+                        default: message = R.string.history_retry_not_eligible;
+                    }
+                    new AlertDialog.Builder(this).setMessage(message)
+                            .setPositiveButton(R.string.btn_close, null).show();
+                    refresh();
+                })
+                .setNegativeButton(R.string.btn_cancel, null).show();
     }
 
     @Override protected void onDestroy() {
