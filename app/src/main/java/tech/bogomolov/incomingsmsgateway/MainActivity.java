@@ -132,6 +132,11 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
 
+        if (id == R.id.action_bar_history) {
+            startActivity(new Intent(this, HistoryActivity.class));
+            return true;
+        }
+
         if (id == R.id.action_bar_retry_failed) {
             int count = FailedMessage.getCount(this);
             FailedMessage.retryAll(this);

@@ -23,6 +23,7 @@ public class SmsReceiverTest {
         SharedPreferences.Editor editor = this.getEditor();
         editor.clear();
         editor.commit();
+        appContext.deleteDatabase("delivery_journal.db");
     }
 
     @Test
@@ -36,7 +37,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -52,7 +54,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -68,7 +71,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -84,7 +88,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -100,7 +105,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -117,7 +123,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -133,7 +140,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -150,7 +158,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -167,7 +176,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
     }
 
@@ -175,6 +185,7 @@ public class SmsReceiverTest {
         SharedPreferences.Editor editor = this.getEditor();
         editor.putString(phone, "test");
         editor.commit();
+        appContext.deleteDatabase("delivery_journal.db");
     }
 
     private void setFilterConfig(String sender, String filter) {
@@ -217,7 +228,8 @@ public class SmsReceiverTest {
                         Mockito.anyString(),
                         Mockito.anyString(),
                         Mockito.anyString(),
-                        Mockito.anyLong()
+                        Mockito.anyLong(),
+                        Mockito.anyString()
                 );
 
         return receiver;

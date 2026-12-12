@@ -10,6 +10,7 @@ import android.util.Log;
 import androidx.work.Data;
 
 import java.util.ArrayList;
+import java.net.URL;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -43,8 +44,28 @@ public class SmsBroadcastReceiver extends BroadcastReceiver {
         String asterisk = context.getString(R.string.asterisk);
 
         String sender = messages[0].getOriginatingAddress();
-        if (sender == null) {
-            return;
+        boolean senderMissing = sender == null;
+        if (sender == null) sender = "unknown";
+
+        int slotId = this.detectSim(bundle) + 1;
+        if (slotId < 0) slotId = 0;
+        String slotName = slotId > 0 ? "sim" + slotId : "undetected";
+        String body = content.toString();
+        long sentAt = messages[0].getTimestampMillis();
+        DeliveryJournal journal = null;
+        String captureId = null;
+        try {
+            journal = new DeliveryJournal(context);
+            // Persist the observed SMS before matching or queuing any webhook work.
+            captureId = journal.capture(sender, body, slotName, sentAt, System.currentTimeMillis());
+        } catch (RuntimeException e) {
+            Log.e("SmsBroadcastReceiver", "Could not persist SMS capture; forwarding remains active", e);
+            if (journal != null) journal.close();
+            journal = null;
+        }
+        if (senderMissing) {
+            if (journal != null) journal.close();
+            return; // Preserve the prior rule behavior for an SMS without a sender.
         }
 
         for (ForwardingConfig config : configs) {
@@ -56,30 +77,36 @@ public class SmsBroadcastReceiver extends BroadcastReceiver {
                 continue;
             }
 
-            if (!matchesFilter(config.getSmsFilter(), content.toString())) {
+            if (!matchesFilter(config.getSmsFilter(), body)) {
                 continue;
-            }
-
-            int slotId = this.detectSim(bundle) + 1;
-            String slotName = "undetected";
-            if (slotId < 0) {
-                slotId = 0;
             }
 
             if (config.getSimSlot() > 0 && config.getSimSlot() != slotId) {
                 continue;
             }
 
-            if (slotId > 0) {
-                slotName = "sim" + slotId;
+            String destination;
+            try {
+                destination = new URL(config.getUrl()).getHost();
+            } catch (Exception e) {
+                destination = "invalid destination";
             }
-
-            this.callWebHook(config, sender, slotName, content.toString(), messages[0].getTimestampMillis());
+            String deliveryId = null;
+            if (journal != null) {
+                try {
+                    deliveryId = journal.queue(captureId, config.getKey(), destination, System.currentTimeMillis());
+                    if (deliveryId == null) continue; // An identical broadcast already queued this rule.
+                } catch (RuntimeException e) {
+                    Log.e("SmsBroadcastReceiver", "Could not persist delivery; forwarding remains active", e);
+                }
+            }
+            this.callWebHook(config, sender, slotName, body, sentAt, deliveryId);
         }
+        if (journal != null) journal.close();
     }
 
     protected void callWebHook(ForwardingConfig config, String sender, String slotName,
-                               String content, long timeStamp) {
+                               String content, long timeStamp, String deliveryId) {
 
         String message = config.prepareMessage(sender, content, slotName, timeStamp);
 
@@ -94,9 +121,25 @@ public class SmsBroadcastReceiver extends BroadcastReceiver {
                 .putString(RequestWorker.DATA_SIGN_HMAC_SHA256_SECRET, config.getSignHmacSha256Secret())
                 .putBoolean(RequestWorker.DATA_STORE_FAILED, config.getStoreFailed())
                 .putBoolean(RequestWorker.DATA_LOCAL_MODE, config.getLocalMode())
+                .putString(RequestWorker.DATA_DELIVERY_ID, deliveryId)
                 .build();
 
-        RequestWorker.enqueue(this.context, data);
+        try {
+            RequestWorker.enqueue(this.context, data);
+        } catch (RuntimeException e) {
+            Log.e("SmsBroadcastReceiver", "Could not queue webhook", e);
+            if (deliveryId != null) {
+                try (DeliveryJournal journal = new DeliveryJournal(this.context)) {
+                    journal.attempt(deliveryId, 0, "queue_failed", -1);
+                }
+            }
+        }
+    }
+
+    // Keep the existing test/integration entry point for callers without a journal record.
+    protected void callWebHook(ForwardingConfig config, String sender, String slotName,
+                               String content, long timeStamp) {
+        callWebHook(config, sender, slotName, content, timeStamp, null);
     }
 
     // Per-config sender match. The asterisk wildcard always means "any sender"

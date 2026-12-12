@@ -68,4 +68,10 @@
     <string name="backup_export_failed">Не удалось экспортировать</string>
     <string name="backup_import_success">Импортировано правил: %d</string>
     <string name="backup_import_failed">Не удалось импортировать: неверный файл резервной копии</string>
+    <string name="history_title">История доставки SMS</string>
+    <string name="history_search_hint">Поиск по отправителю, тексту или статусу</string>
+    <string name="history_empty">Нет подтверждения получения SMS для этого поиска. Проверьте входящие SMS и разрешения телефона.</string>
+    <string name="history_observed">Получено:</string>
+    <string name="history_unmatched">Ни одно включённое правило не подошло к этому SMS.</string>
+    <string name="history_http_notice">HTTP 2xx подтверждает только доставку по сети; принятие приложением ещё не проверено.</string>
 </resources>
