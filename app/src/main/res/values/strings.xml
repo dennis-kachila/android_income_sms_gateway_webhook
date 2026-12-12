@@ -94,7 +94,7 @@
     <string name="history_retry_queued">One delivery was queued for retry. Earlier attempts remain in history.</string>
     <string name="history_retry_rule_unavailable">The forwarding rule is missing or disabled. Review its configuration before retrying.</string>
     <string name="history_retry_unverified">The original destination cannot be verified for this older record. Retry is blocked.</string>
-    <string name="history_retry_destination_changed">This rule's destination has changed since the SMS was captured. Retry is blocked.</string>
+    <string name="history_retry_destination_changed">This rule\'s destination has changed since the SMS was captured. Retry is blocked.</string>
     <string name="history_retry_queue_failed">The retry could not be queued. Try again after checking the app and network.</string>
     <string name="history_retry_not_eligible">This delivery is already queued, in progress, or complete.</string>
 </resources>
