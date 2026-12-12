@@ -94,7 +94,14 @@ public class SmsBroadcastReceiver extends BroadcastReceiver {
             String deliveryId = null;
             if (journal != null) {
                 try {
-                    deliveryId = journal.queue(captureId, config.getKey(), destination, System.currentTimeMillis());
+                    // Pre-JSON rules have no stored key. Give them a stable local
+                    // identity so journaling cannot suppress their forwarding.
+                    String ruleId = config.getKey();
+                    if (ruleId == null || ruleId.isEmpty()) {
+                        ruleId = DeliveryJournal.stableId("legacy-rule", config.getSender(),
+                                config.getUrl(), config.getTemplate(), config.getHeaders());
+                    }
+                    deliveryId = journal.queue(captureId, ruleId, destination, System.currentTimeMillis());
                     if (deliveryId == null) continue; // An identical broadcast already queued this rule.
                 } catch (RuntimeException e) {
                     Log.e("SmsBroadcastReceiver", "Could not persist delivery; forwarding remains active", e);

@@ -74,6 +74,10 @@ public class SmsReceiverTest {
                         Mockito.anyLong(),
                         Mockito.anyString()
                 );
+        try (DeliveryJournal journal = new DeliveryJournal(appContext)) {
+            org.junit.Assert.assertEquals("matched", journal.search("Test", 10).get(0).state);
+            org.junit.Assert.assertEquals(1, journal.details(journal.search("Test", 10).get(0).id).size());
+        }
     }
 
     @Test
