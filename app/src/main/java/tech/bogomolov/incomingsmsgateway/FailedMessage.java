@@ -114,6 +114,7 @@ public class FailedMessage {
         json.put(RequestWorker.DATA_SIGN_HMAC_SHA256_SECRET, data.getString(RequestWorker.DATA_SIGN_HMAC_SHA256_SECRET));
         json.put(RequestWorker.DATA_STORE_FAILED, data.getBoolean(RequestWorker.DATA_STORE_FAILED, false));
         json.put(RequestWorker.DATA_LOCAL_MODE, data.getBoolean(RequestWorker.DATA_LOCAL_MODE, false));
+        json.put(RequestWorker.DATA_DELIVERY_ID, data.getString(RequestWorker.DATA_DELIVERY_ID));
         return json;
     }
 
@@ -132,6 +133,7 @@ public class FailedMessage {
                 // regains the validated-internet constraint and a LAN-only
                 // delivery never runs (see RequestWorker.enqueue).
                 .putBoolean(RequestWorker.DATA_LOCAL_MODE, json.optBoolean(RequestWorker.DATA_LOCAL_MODE, false))
+                .putString(RequestWorker.DATA_DELIVERY_ID, json.optString(RequestWorker.DATA_DELIVERY_ID, null))
                 .build();
     }
 

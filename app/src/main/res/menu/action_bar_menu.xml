@@ -17,4 +17,9 @@
         android:title="@string/menu_syslog"
         app:showAsAction="never"
         />
+    <item
+        android:id="@+id/action_bar_history"
+        android:title="@string/history_title"
+        app:showAsAction="never"
+        />
 </menu>
