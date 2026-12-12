@@ -27,6 +27,7 @@ public class RequestWorker extends Worker {
     public final static String DATA_SIGN_HMAC_SHA256_SECRET = "SIGN_HMAC_SHA256_SECRET";
     public final static String DATA_STORE_FAILED = "STORE_FAILED";
     public final static String DATA_LOCAL_MODE = "LOCAL_MODE";
+    public final static String DATA_DELIVERY_ID = "DELIVERY_ID";
 
     public RequestWorker(
             @NonNull Context context,
@@ -69,8 +70,10 @@ public class RequestWorker extends Worker {
     public Result doWork() {
         int maxRetries = getInputData().getInt(DATA_MAX_RETRIES, 10);
         boolean storeFailed = getInputData().getBoolean(DATA_STORE_FAILED, false);
+        String deliveryId = getInputData().getString(DATA_DELIVERY_ID);
 
         if (getRunAttemptCount() > maxRetries) {
+            recordOutcome(deliveryId, "failed", -1);
             return fail(storeFailed);
         }
 
@@ -100,14 +103,28 @@ public class RequestWorker extends Worker {
         String result = request.execute();
 
         if (result.equals(Request.RESULT_RETRY)) {
+            recordOutcome(deliveryId, "retrying", request.getResponseCode());
             return Result.retry();
         }
 
         if (result.equals(Request.RESULT_ERROR)) {
+            recordOutcome(deliveryId, "failed", request.getResponseCode());
             return fail(storeFailed);
         }
 
+        // A 2xx is HTTP delivery, not proof of application-level acceptance.
+        recordOutcome(deliveryId, "http_delivered", request.getResponseCode());
         return Result.success();
+    }
+
+    private void recordOutcome(String deliveryId, String outcome, int status) {
+        if (deliveryId == null) return; // Work created by an older app version.
+        try (DeliveryJournal journal = new DeliveryJournal(getApplicationContext())) {
+            journal.attempt(deliveryId, getRunAttemptCount() + 1, outcome, status);
+        } catch (RuntimeException e) {
+            // Evidence failure must never turn a completed HTTP send into another send.
+            Log.e("RequestWorker", "Could not record delivery outcome", e);
+        }
     }
 
     // Permanent failure: optionally persist the payload for manual retry, then

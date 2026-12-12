@@ -52,7 +52,7 @@ public class Request {
         try {
             url = new URL(urlString);
         } catch (MalformedURLException e) {
-            Log.e("SmsGateway", "malformed url error: " + urlString);
+            Log.e("SmsGateway", "malformed destination URL");
             this.error = RESULT_ERROR;
             return;
         }
@@ -60,7 +60,7 @@ public class Request {
         try {
             this.connection = (HttpURLConnection) url.openConnection();
         } catch (IOException e) {
-            Log.e("SmsGateway", "open connection error: " + e);
+            Log.e("SmsGateway", "open connection error: " + e.getClass().getSimpleName());
             this.error = RESULT_ERROR;
             return;
         }
@@ -83,7 +83,7 @@ public class Request {
                 this.connection.setRequestProperty(key, (String) headersObj.get(key));
             }
         } catch (JSONException e) {
-            Log.e("SmsGateway", "headers error: " + e);
+            Log.e("SmsGateway", "invalid header configuration");
             this.error = RESULT_ERROR;
         }
     }
@@ -112,7 +112,7 @@ public class Request {
         } catch (NoSuchAlgorithmException | InvalidKeyException | IllegalArgumentException e) {
             // IllegalArgumentException covers an empty secret, which SecretKeySpec
             // rejects — never let a bad signing config crash the delivery path.
-            Log.e("SmsGateway", "hmac signature error: " + e);
+            Log.e("SmsGateway", "HMAC signature error: " + e.getClass().getSimpleName());
         }
     }
 
@@ -187,17 +187,17 @@ public class Request {
             }
 
             if (!isSuccess) {
-                Log.e("SmsGateway", "response code: " + this.responseCode + " for " + this.connection.getURL());
+                Log.e("SmsGateway", "response code: " + this.responseCode);
                 result = RESULT_RETRY;
             }
         } catch (NoSuchAlgorithmException e) {
-            Log.e("SmsGateway", "ssl algorithm error: " + e);
+            Log.e("SmsGateway", "SSL algorithm error: " + e.getClass().getSimpleName());
             result = RESULT_ERROR;
         } catch (KeyManagementException e) {
-            Log.e("SmsGateway", "ssl factory error: " + e);
+            Log.e("SmsGateway", "SSL factory error: " + e.getClass().getSimpleName());
             result = RESULT_ERROR;
         } catch (IOException e) {
-            Log.e("SmsGateway", "io error " + e);
+            Log.e("SmsGateway", "IO error: " + e.getClass().getSimpleName());
             result = RESULT_RETRY;
         } finally {
             if (this.connection != null) {
