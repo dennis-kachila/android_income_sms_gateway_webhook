@@ -13,4 +13,4 @@
 ## Phase 3: Verification
 
 - [x] T005 Add Android tests for matched, unmatched, and persisted attempt records.
-- [ ] T006 Run unit tests and debug build; record device-test limits.
+- [x] T006 Run unit tests and debug build; record device-test limits. GitHub Actions run 48977651893 passed JVM and API 30 emulator suites on 2026-12-12. A real phone, live SMS, and the 20-message restart check remain untested until a test device is available.

@@ -52,6 +52,8 @@ public class DeliveryJournalTest {
             assertEquals("matched", journal.search("UL456DEF", 20).get(0).state);
             assertEquals(3, journal.details(capture).size());
             assertTrue(journal.details(capture).get(2).contains("HTTP 200"));
+            journal.setState(delivery, "failed");
+            assertEquals(3, journal.details(capture).size());
         }
     }
 }

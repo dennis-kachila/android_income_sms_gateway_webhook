@@ -103,6 +103,13 @@ public final class DeliveryJournal extends SQLiteOpenHelper {
         db.update("deliveries", delivery, "id=?", new String[]{deliveryId});
     }
 
+    public void setState(String deliveryId, String state) {
+        if (deliveryId == null) return;
+        ContentValues values = new ContentValues();
+        values.put("state", state);
+        getWritableDatabase().update("deliveries", values, "id=?", new String[]{deliveryId});
+    }
+
     public List<Capture> search(String query, int limit) {
         List<Capture> result = new ArrayList<>();
         String where = null;

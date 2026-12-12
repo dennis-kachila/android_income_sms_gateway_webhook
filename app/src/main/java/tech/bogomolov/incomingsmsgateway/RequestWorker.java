@@ -73,7 +73,9 @@ public class RequestWorker extends Worker {
         String deliveryId = getInputData().getString(DATA_DELIVERY_ID);
 
         if (getRunAttemptCount() > maxRetries) {
-            recordOutcome(deliveryId, "failed", -1);
+            // WorkManager invoked us only to enforce the retry limit; no HTTP
+            // request happened, so do not invent another attempt record.
+            setDeliveryState(deliveryId, "failed");
             return fail(storeFailed);
         }
 
@@ -124,6 +126,15 @@ public class RequestWorker extends Worker {
         } catch (RuntimeException e) {
             // Evidence failure must never turn a completed HTTP send into another send.
             Log.e("RequestWorker", "Could not record delivery outcome", e);
+        }
+    }
+
+    private void setDeliveryState(String deliveryId, String state) {
+        if (deliveryId == null) return;
+        try (DeliveryJournal journal = new DeliveryJournal(getApplicationContext())) {
+            journal.setState(deliveryId, state);
+        } catch (RuntimeException e) {
+            Log.e("RequestWorker", "Could not record delivery state", e);
         }
     }
 

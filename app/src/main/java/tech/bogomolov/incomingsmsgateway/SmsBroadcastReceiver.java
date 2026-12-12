@@ -137,7 +137,9 @@ public class SmsBroadcastReceiver extends BroadcastReceiver {
             Log.e("SmsBroadcastReceiver", "Could not queue webhook", e);
             if (deliveryId != null) {
                 try (DeliveryJournal journal = new DeliveryJournal(this.context)) {
-                    journal.attempt(deliveryId, 0, "queue_failed", -1);
+                    journal.setState(deliveryId, "queue_failed");
+                } catch (RuntimeException journalError) {
+                    Log.e("SmsBroadcastReceiver", "Could not record queue failure", journalError);
                 }
             }
         }
