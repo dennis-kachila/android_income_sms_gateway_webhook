@@ -198,6 +198,13 @@
                 android:text="@string/label_store_failed" />
 
             <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/input_require_json_ack"
+                style="@style/AppTheme.SwitchRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/label_require_json_ack" />
+
+            <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/input_local_mode"
                 style="@style/AppTheme.SwitchRow"
                 android:layout_width="match_parent"

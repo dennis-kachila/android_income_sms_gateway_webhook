@@ -38,6 +38,7 @@ public class ForwardingConfig {
     private static final String KEY_SIGN_HMAC_SHA256_SECRET = "sign_hmac_sha256_secret";
     private static final String KEY_STORE_FAILED = "store_failed";
     private static final String KEY_LOCAL_MODE = "local_mode";
+    private static final String KEY_REQUIRE_JSON_ACK = "require_json_ack";
 
     private String key;
     private String sender;
@@ -55,6 +56,7 @@ public class ForwardingConfig {
     private String signHmacSha256Secret;
     private boolean storeFailed = false;
     private boolean localMode = false; // forward without a validated internet connection
+    private boolean requireJsonAck = false;
 
     public ForwardingConfig(Context context) {
         this.context = context;
@@ -180,6 +182,14 @@ public class ForwardingConfig {
         this.localMode = localMode;
     }
 
+    public boolean getRequireJsonAck() {
+        return requireJsonAck;
+    }
+
+    public void setRequireJsonAck(boolean requireJsonAck) {
+        this.requireJsonAck = requireJsonAck;
+    }
+
     public boolean getIsSmsEnabled() {
         return this.isSmsEnabled;
     }
@@ -225,6 +235,7 @@ public class ForwardingConfig {
         json.put(KEY_SIGN_HMAC_SHA256_SECRET, this.signHmacSha256Secret);
         json.put(KEY_STORE_FAILED, this.storeFailed);
         json.put(KEY_LOCAL_MODE, this.localMode);
+        json.put(KEY_REQUIRE_JSON_ACK, this.requireJsonAck);
         return json;
     }
 
@@ -326,6 +337,9 @@ public class ForwardingConfig {
                     }
                     if (json.has(KEY_LOCAL_MODE)) {
                         config.setLocalMode(json.getBoolean(KEY_LOCAL_MODE));
+                    }
+                    if (json.has(KEY_REQUIRE_JSON_ACK)) {
+                        config.setRequireJsonAck(json.getBoolean(KEY_REQUIRE_JSON_ACK));
                     }
                     if (json.has(KEY_IS_SENDER_REGEX)) {
                         config.setIsSenderRegex(json.getBoolean(KEY_IS_SENDER_REGEX));

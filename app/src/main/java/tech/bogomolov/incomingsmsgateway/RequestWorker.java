@@ -28,6 +28,25 @@ public class RequestWorker extends Worker {
     public final static String DATA_STORE_FAILED = "STORE_FAILED";
     public final static String DATA_LOCAL_MODE = "LOCAL_MODE";
     public final static String DATA_DELIVERY_ID = "DELIVERY_ID";
+    public final static String DATA_REQUIRE_JSON_ACK = "REQUIRE_JSON_ACK";
+
+    public static Data dataForConfig(ForwardingConfig config, String sender, String sim,
+                                     String body, long sentAt, String deliveryId) {
+        return new Data.Builder()
+                .putString(DATA_URL, config.getUrl())
+                .putString(DATA_TEXT, config.prepareMessage(sender, body, sim, sentAt))
+                .putString(DATA_HEADERS, config.getHeaders())
+                .putBoolean(DATA_IGNORE_SSL, config.getIgnoreSsl())
+                .putBoolean(DATA_CHUNKED_MODE, config.getChunkedMode())
+                .putInt(DATA_MAX_RETRIES, config.getRetriesNumber())
+                .putBoolean(DATA_SIGN_HMAC_SHA256, config.getSignHmacSha256())
+                .putString(DATA_SIGN_HMAC_SHA256_SECRET, config.getSignHmacSha256Secret())
+                .putBoolean(DATA_STORE_FAILED, config.getStoreFailed())
+                .putBoolean(DATA_LOCAL_MODE, config.getLocalMode())
+                .putBoolean(DATA_REQUIRE_JSON_ACK, config.getRequireJsonAck())
+                .putString(DATA_DELIVERY_ID, deliveryId)
+                .build();
+    }
 
     public RequestWorker(
             @NonNull Context context,
@@ -70,6 +89,7 @@ public class RequestWorker extends Worker {
     public Result doWork() {
         int maxRetries = getInputData().getInt(DATA_MAX_RETRIES, 10);
         boolean storeFailed = getInputData().getBoolean(DATA_STORE_FAILED, false);
+        boolean requireJsonAck = getInputData().getBoolean(DATA_REQUIRE_JSON_ACK, false);
         String deliveryId = getInputData().getString(DATA_DELIVERY_ID);
 
         if (getRunAttemptCount() > maxRetries) {
@@ -101,6 +121,7 @@ public class RequestWorker extends Worker {
 
         request.setIgnoreSsl(ignoreSsl);
         request.setUseChunkedMode(useChunkedMode);
+        request.setCaptureSuccessBody(requireJsonAck);
 
         String result = request.execute();
 
@@ -114,8 +135,10 @@ public class RequestWorker extends Worker {
             return fail(storeFailed);
         }
 
-        // A 2xx is HTTP delivery, not proof of application-level acceptance.
-        recordOutcome(deliveryId, "http_delivered", request.getResponseCode());
+        String outcome = requireJsonAck
+                ? Acknowledgement.classify(request.getResponseBody(), request.isResponseTruncated())
+                : "http_delivered";
+        recordOutcome(deliveryId, outcome, request.getResponseCode());
         return Result.success();
     }
 

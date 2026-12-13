@@ -51,6 +51,7 @@ public class ForwardingConfigTest {
         config.setIsSmsEnabled(false);
         config.setStoreFailed(true);
         config.setLocalMode(true);
+        config.setRequireJsonAck(true);
         config.save();
 
         ArrayList<ForwardingConfig> all = ForwardingConfig.getAll(context);
@@ -68,6 +69,7 @@ public class ForwardingConfigTest {
         assertFalse(loaded.getIsSmsEnabled());
         assertTrue(loaded.getStoreFailed());
         assertTrue(loaded.getLocalMode());
+        assertTrue(loaded.getRequireJsonAck());
         assertNotNull(loaded.getKey());
     }
 
@@ -154,6 +156,12 @@ public class ForwardingConfigTest {
 
         ForwardingConfig loaded = ForwardingConfig.getAll(context).get(0);
         assertFalse(loaded.getLocalMode());
+    }
+
+    @Test
+    public void testMissingAcknowledgementPolicyDefaultsToHttpSuccess() throws Exception {
+        putRaw("key1", baseJson().toString());
+        assertFalse(ForwardingConfig.getAll(context).get(0).getRequireJsonAck());
     }
 
     @Test

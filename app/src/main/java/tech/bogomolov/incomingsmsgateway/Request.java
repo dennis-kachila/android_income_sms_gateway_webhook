@@ -12,6 +12,7 @@ import org.json.JSONObject;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -38,6 +39,9 @@ public class Request {
     private boolean useChunkedMode = true;
     private String error = null;
     private int responseCode = -1;
+    private boolean captureSuccessBody = false;
+    private boolean responseTruncated = false;
+    private String responseBody;
 
     private HttpURLConnection connection;
 
@@ -131,6 +135,30 @@ public class Request {
         return this.responseCode;
     }
 
+    public void setCaptureSuccessBody(boolean captureSuccessBody) {
+        this.captureSuccessBody = captureSuccessBody;
+    }
+
+    public String getResponseBody() {
+        return responseBody;
+    }
+
+    public boolean isResponseTruncated() {
+        return responseTruncated;
+    }
+
+    /** Returns null if a response exceeds the in-memory acknowledgement limit. */
+    static String readBoundedSuccessBody(InputStream stream) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        byte[] buffer = new byte[512];
+        int count;
+        while ((count = stream.read(buffer)) != -1) {
+            if (bytes.size() + count > 4096) return null;
+            bytes.write(buffer, 0, count);
+        }
+        return new String(bytes.toByteArray(), StandardCharsets.UTF_8);
+    }
+
     @SuppressLint({"AllowAllHostnameVerifier"})
     public String execute() {
         if (this.error != null) {
@@ -180,10 +208,21 @@ public class Request {
             this.responseCode = this.connection.getResponseCode();
 
             boolean isSuccess = this.responseCode >= 200 && this.responseCode < 300;
-            InputStream responseStream =
-                    isSuccess ? this.connection.getInputStream() : this.connection.getErrorStream();
-            if (responseStream != null) {
-                new BufferedInputStream(responseStream).close();
+            if (isSuccess) {
+                // Once the server returned 2xx, a body-read error is ambiguous;
+                // the strict policy will mark it for review rather than re-send.
+                try (InputStream responseStream = this.connection.getInputStream()) {
+                    if (responseStream != null && captureSuccessBody) {
+                        responseBody = readBoundedSuccessBody(responseStream);
+                        responseTruncated = responseBody == null;
+                    }
+                } catch (IOException e) {
+                    if (!captureSuccessBody) throw e;
+                    responseTruncated = true;
+                }
+            } else {
+                InputStream responseStream = this.connection.getErrorStream();
+                if (responseStream != null) new BufferedInputStream(responseStream).close();
             }
 
             if (!isSuccess) {

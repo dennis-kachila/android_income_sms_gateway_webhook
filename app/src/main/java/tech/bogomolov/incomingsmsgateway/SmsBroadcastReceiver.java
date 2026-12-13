@@ -101,7 +101,8 @@ public class SmsBroadcastReceiver extends BroadcastReceiver {
                         ruleId = DeliveryJournal.stableId("legacy-rule", config.getSender(),
                                 config.getUrl(), config.getTemplate(), config.getHeaders());
                     }
-                    deliveryId = journal.queue(captureId, ruleId, destination, System.currentTimeMillis());
+                    deliveryId = journal.queue(captureId, ruleId, destination,
+                            DeliveryJournal.stableId("destination", config.getUrl()), System.currentTimeMillis());
                     if (deliveryId == null) continue; // An identical broadcast already queued this rule.
                 } catch (RuntimeException e) {
                     Log.e("SmsBroadcastReceiver", "Could not persist delivery; forwarding remains active", e);
@@ -115,21 +116,7 @@ public class SmsBroadcastReceiver extends BroadcastReceiver {
     protected void callWebHook(ForwardingConfig config, String sender, String slotName,
                                String content, long timeStamp, String deliveryId) {
 
-        String message = config.prepareMessage(sender, content, slotName, timeStamp);
-
-        Data data = new Data.Builder()
-                .putString(RequestWorker.DATA_URL, config.getUrl())
-                .putString(RequestWorker.DATA_TEXT, message)
-                .putString(RequestWorker.DATA_HEADERS, config.getHeaders())
-                .putBoolean(RequestWorker.DATA_IGNORE_SSL, config.getIgnoreSsl())
-                .putBoolean(RequestWorker.DATA_CHUNKED_MODE, config.getChunkedMode())
-                .putInt(RequestWorker.DATA_MAX_RETRIES, config.getRetriesNumber())
-                .putBoolean(RequestWorker.DATA_SIGN_HMAC_SHA256, config.getSignHmacSha256())
-                .putString(RequestWorker.DATA_SIGN_HMAC_SHA256_SECRET, config.getSignHmacSha256Secret())
-                .putBoolean(RequestWorker.DATA_STORE_FAILED, config.getStoreFailed())
-                .putBoolean(RequestWorker.DATA_LOCAL_MODE, config.getLocalMode())
-                .putString(RequestWorker.DATA_DELIVERY_ID, deliveryId)
-                .build();
+        Data data = RequestWorker.dataForConfig(config, sender, slotName, content, timeStamp, deliveryId);
 
         try {
             RequestWorker.enqueue(this.context, data);

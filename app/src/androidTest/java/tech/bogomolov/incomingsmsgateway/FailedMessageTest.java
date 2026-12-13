@@ -73,6 +73,7 @@ public class FailedMessageTest {
         // Local mode must round-trip too, or the retry regains the
         // validated-internet constraint and a LAN-only delivery never runs.
         assertTrue(loaded.getBoolean(RequestWorker.DATA_LOCAL_MODE, false));
+        assertTrue(loaded.getBoolean(RequestWorker.DATA_REQUIRE_JSON_ACK, false));
     }
 
     @Test
@@ -115,6 +116,7 @@ public class FailedMessageTest {
                 .putInt(RequestWorker.DATA_MAX_RETRIES, 5)
                 .putBoolean(RequestWorker.DATA_STORE_FAILED, true)
                 .putBoolean(RequestWorker.DATA_LOCAL_MODE, true)
+                .putBoolean(RequestWorker.DATA_REQUIRE_JSON_ACK, true)
                 .build();
     }
 }

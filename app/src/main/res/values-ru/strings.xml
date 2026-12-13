@@ -24,6 +24,7 @@
     <string name="label_ignore_ssl">Игнорировать ошибки сертификатов SSL/TLS</string>
     <string name="label_chunked_mode">Использовать Chunked transfer encoding (вместо фиксированной длины)</string>
     <string name="label_store_failed">Сохранять неудавшиеся сообщения для повтора</string>
+    <string name="label_require_json_ack">Требовать подтверждение JSON accepted: true</string>
     <string name="label_local_mode">Локальная сеть (без проверки интернета)</string>
     <string name="local_mode_info">Отправлять даже без подтверждённого подключения к интернету. Включите для локального сервера (например, http://192.168.x.x) в сети Wi-Fi без доступа в интернет.</string>
     <string name="label_sign_hmac_sha256">Подписать с помощью HMAC-SHA-256</string>
@@ -84,4 +85,16 @@
     <string name="history_state_failed">Ошибка</string>
     <string name="history_state_queue_failed">Не добавлено в очередь</string>
     <string name="history_state_http_delivered">Доставлено по HTTP</string>
+    <string name="history_state_app_accepted">Принято получателем</string>
+    <string name="history_state_needs_review">Требует проверки</string>
+    <string name="history_retry_one">Повторить одну доставку</string>
+    <string name="history_choose_delivery">Выберите доставку</string>
+    <string name="history_confirm_retry_title">Подтвердите повтор</string>
+    <string name="history_confirm_retry_message">Отправить это SMS на %1$s ещё раз? Получатель мог уже обработать предыдущую попытку. Проверьте его записи, чтобы избежать дубликата.</string>
+    <string name="history_retry_queued">Одна доставка поставлена в очередь. Предыдущие попытки сохранены.</string>
+    <string name="history_retry_rule_unavailable">Правило отсутствует или отключено. Проверьте настройки перед повтором.</string>
+    <string name="history_retry_unverified">Исходный адрес этой старой записи нельзя проверить. Повтор заблокирован.</string>
+    <string name="history_retry_destination_changed">Адрес правила изменился после получения SMS. Повтор заблокирован.</string>
+    <string name="history_retry_queue_failed">Не удалось поставить повтор в очередь. Проверьте приложение и сеть.</string>
+    <string name="history_retry_not_eligible">Доставка уже в очереди, выполняется или завершена.</string>
 </resources>

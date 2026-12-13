@@ -143,6 +143,9 @@ public class ForwardingConfigDialog {
         final SwitchCompat storeFailedCheckbox = view.findViewById(R.id.input_store_failed);
         storeFailedCheckbox.setChecked(config.getStoreFailed());
 
+        final SwitchCompat requireJsonAckCheckbox = view.findViewById(R.id.input_require_json_ack);
+        requireJsonAckCheckbox.setChecked(config.getRequireJsonAck());
+
         final SwitchCompat localModeCheckbox = view.findViewById(R.id.input_local_mode);
         localModeCheckbox.setChecked(config.getLocalMode());
 
@@ -254,6 +257,9 @@ public class ForwardingConfigDialog {
         final SwitchCompat storeFailedCheckbox = view.findViewById(R.id.input_store_failed);
         boolean storeFailed = storeFailedCheckbox.isChecked();
 
+        final SwitchCompat requireJsonAckCheckbox = view.findViewById(R.id.input_require_json_ack);
+        boolean requireJsonAck = requireJsonAckCheckbox.isChecked();
+
         final SwitchCompat localModeCheckbox = view.findViewById(R.id.input_local_mode);
         boolean localMode = localModeCheckbox.isChecked();
 
@@ -279,6 +285,7 @@ public class ForwardingConfigDialog {
         config.setIgnoreSsl(ignoreSsl);
         config.setChunkedMode(chunkedMode);
         config.setStoreFailed(storeFailed);
+        config.setRequireJsonAck(requireJsonAck);
         config.setLocalMode(localMode);
         config.setSignHmacSha256(signHmacSha256);
         config.setSignHmacSha256Secret(signHmacSha256Secret);
@@ -319,6 +326,7 @@ public class ForwardingConfigDialog {
                 || config.getIgnoreSsl()
                 || config.getChunkedMode()
                 || config.getStoreFailed()
+                || config.getRequireJsonAck()
                 || config.getLocalMode()
                 || config.getSignHmacSha256();
     }
