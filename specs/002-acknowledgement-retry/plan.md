@@ -10,7 +10,7 @@ Add an opt-in JSON acknowledgement policy to forwarding rules and preserve the e
 
 **Language/Version**: Java 17  
 **Primary Dependencies**: Android SDK 33, WorkManager 2.7.1, org.json  
-**Storage**: Existing SharedPreferences rule JSON and app-private SQLite delivery journal  
+**Storage**: Existing SharedPreferences rule JSON and app-private SQLite delivery journal, migrated to schema version 2 for destination fingerprints  
 **Testing**: JUnit and Android emulator tests  
 **Target Platform**: Android API 14+  
 **Project Type**: Android app  
@@ -32,7 +32,7 @@ See [research.md](./research.md). A bounded response read is needed only for the
 
 ## Data Model
 
-See [data-model.md](./data-model.md). The existing journal schema can keep the same version: new states fit its TEXT columns. The rule JSON gets one optional policy field with a default.
+See [data-model.md](./data-model.md). New outcome states fit the existing TEXT columns. A version 2 migration adds the original destination fingerprint so selective retry can refuse a changed URL. Pre-migration rows remain visible but cannot be manually retried because their original URL cannot be verified. The rule JSON gets one optional policy field with a default.
 
 ## Interface Contract
 
