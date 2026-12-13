@@ -10,7 +10,7 @@ Add an opt-in JSON acknowledgement policy to forwarding rules and preserve the e
 
 **Language/Version**: Java 17  
 **Primary Dependencies**: Android SDK 33, WorkManager 2.7.1, org.json  
-**Storage**: Existing SharedPreferences rule JSON and app-private SQLite delivery journal, migrated to schema version 2 for destination fingerprints  
+**Storage**: Existing SharedPreferences rule JSON and app-private SQLite delivery journal, migrated to schema version 2 for destination fingerprints
 **Testing**: JUnit and Android emulator tests  
 **Target Platform**: Android API 14+  
 **Project Type**: Android app  
